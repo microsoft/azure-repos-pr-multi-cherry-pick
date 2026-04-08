@@ -1,3 +1,4 @@
+﻿import * as SDK from "azure-devops-extension-sdk";
 import { getClient } from "azure-devops-extension-api";
 
 import {
@@ -113,7 +114,7 @@ export async function CreatePullRequestAsync(
   pullRequestContext: GitPullRequest,
   topicBranchName: string,
   targetBranchName: string,
-  pullRequestName: string
+  enableAutoComplete: boolean
 ): Promise<IRestClientResult<GitPullRequest>> {
   try {
     if (cherryPick.status !== GitAsyncOperationStatus.Completed) {
@@ -201,10 +202,19 @@ export async function CreatePullRequestAsync(
       sourceRefName: `refs/heads/${topicBranchName}`,
       targetRefName: `refs/heads/${targetBranchName}`,
       completionOptions: completionOptions,
-      title: pullRequestName,
+      title: pullRequestContext.title || "",
       description: updatedDescription,
       workItemRefs: workItemRefs
     };
+
+    // REST: autoCompleteSetBy no create —
+    // https://learn.microsoft.com/en-us/rest/api/azure/devops/git/pull-requests/create
+    if (enableAutoComplete) {
+      const utilizadorAtual = SDK.getUser();
+      if (utilizadorAtual && utilizadorAtual.id) {
+        pullRequestToCreate.autoCompleteSetBy = { id: utilizadorAtual.id };
+      }
+    }
 
     const newPullRequest: GitPullRequest = await client.createPullRequest(
       pullRequestToCreate,

@@ -1,4 +1,4 @@
-import * as SDK from "azure-devops-extension-sdk";
+﻿import * as SDK from "azure-devops-extension-sdk";
 import {
   CommonServiceIds,
   getClient,
@@ -7,6 +7,9 @@ import {
 } from "azure-devops-extension-api";
 import { GitRestClient } from "azure-devops-extension-api/Git";
 import { IPullRequest } from "./interfaces";
+
+// init() must run before register() so the host handshake completes before the first menu action.
+SDK.init();
 
 SDK.register(`pr-context-menu`, () => {
   return {
@@ -38,5 +41,3 @@ SDK.register(`pr-context-menu`, () => {
     }
   };
 });
-
-SDK.init();

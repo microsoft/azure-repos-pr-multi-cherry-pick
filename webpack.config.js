@@ -1,4 +1,4 @@
-const path = require("path");
+﻿const path = require("path");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 
 module.exports = {
@@ -13,7 +13,13 @@ module.exports = {
   devtool: "inline-source-map",
   devServer: {
     https: true,
-    port: 3000
+    port: 3000,
+    // Raiz do URL mostrava listagem de ficheiros; os bundles estão sob /dist/ (ver vss-extension.json).
+    before(app) {
+      app.get("/", (_req, res) => {
+        res.redirect("/dist/index.html");
+      });
+    }
   },
   resolve: {
     extensions: [".ts", ".tsx", ".js"],
@@ -38,7 +44,19 @@ module.exports = {
           "style-loader",
           "css-loader",
           "azure-devops-ui/buildScripts/css-variables-loader",
-          "sass-loader"
+          {
+            loader: "sass-loader",
+            options: {
+              implementation: require("sass"),
+              sassOptions: {
+                includePaths: [path.resolve(__dirname, "node_modules")],
+                quietDeps: true,
+                silenceDeprecations: ["legacy-js-api", "import"],
+                // Evita uma única linha gigante que o css-loader 2 em produção parseia mal.
+                outputStyle: "expanded"
+              }
+            }
+          }
         ]
       },
       {

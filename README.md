@@ -1,4 +1,4 @@
-# Multi Cherry-Pick Tool
+﻿# Multi Cherry-Pick Tool
 
 [![Build Status](https://dev.azure.com/1es-cat/azure-repos-pr-multi-cherry-pick/_apis/build/status/microsoft.azure-repos-pr-multi-cherry-pick?branchName=master)](https://dev.azure.com/1es-cat/azure-repos-pr-multi-cherry-pick/_build/latest?definitionId=24&branchName=master)
 [![Release Status](https://vsrm.dev.azure.com/1es-cat/_apis/public/Release/badge/a185aa03-7d78-4c7d-b5fb-f7d997b096f9/1/1)](https://dev.azure.com/1es-cat/azure-repos-pr-multi-cherry-pick/_release?definitionId=1)
@@ -88,6 +88,14 @@ Run this command once:
 ```bash
 npm install
 ```
+
+### **Node.js 17+ (OpenSSL 3)**
+
+Webpack 4 hits OpenSSL 3 on newer Node versions. The `compile`, `compile:dev`, `start:dev`, and `dev` scripts run webpack with `node --openssl-legacy-provider` so builds work without extra setup.
+
+Styles use the **`sass`** package (Dart Sass) instead of `node-sass`, so `npm install` does not require Python or native `node-gyp` builds.
+
+Webpack uses **`sass-loader` 10** with `quietDeps`, `silenceDeprecations` (legacy JS API and `@import`), and `outputStyle: expanded` so Dart Sass and `css-loader` 2 stay compatible in production builds without noisy deprecation logs.
 
 ### **Build the Extension**
 

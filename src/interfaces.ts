@@ -1,4 +1,4 @@
-import { GitPullRequest, GitCherryPick } from "azure-devops-extension-api/Git";
+﻿import { GitPullRequest, GitCherryPick } from "azure-devops-extension-api/Git";
 import { DropdownSelection } from "azure-devops-ui/Utilities/DropdownSelection";
 
 export interface IPullRequest {
@@ -8,7 +8,6 @@ export interface IPullRequest {
 export interface ICherryPickTarget {
   targetBranch: string;
   topicBranch: string;
-  pullRequestName: string;
   id: string;
   createPr: boolean;
   error: boolean;

@@ -1,4 +1,4 @@
-import "../common.scss";
+﻿import "../common.scss";
 
 import * as React from "react";
 import { Button } from "azure-devops-ui/Button";
@@ -44,6 +44,8 @@ interface Props {
   updateTargets: (newTargets: ICherryPickTarget[]) => void;
   turnOffErrorMessage: (id: string) => void;
   turnOnErrorMessage: (id: string, errorMessage: string) => void;
+  autoCompleteNewPullRequests: boolean;
+  onAutoCompleteNewPullRequestsChange: (value: boolean) => void;
 }
 
 interface FormState {
@@ -69,7 +71,6 @@ export class FormView extends React.Component<Props, FormState> {
       id: Guid.newGuid(),
       targetBranch: "",
       topicBranch: "",
-      pullRequestName: "",
       createPr: true,
       error: false,
       errorMessage: "",
@@ -98,16 +99,6 @@ export class FormView extends React.Component<Props, FormState> {
     let newTargets = [...targets];
 
     newTargets[rowIndex].createPr = checked;
-    this.props.updateTargets(newTargets);
-  };
-
-  handleInputPRTitleChange = (newValue: string, id: string) => {
-    const { targets } = this.props;
-    const rowIndex = findIndex(id, targets);
-    let newTargets = [...targets];
-
-    newTargets[rowIndex].pullRequestName = newValue;
-    this.props.turnOffErrorMessage(id);
     this.props.updateTargets(newTargets);
   };
 
@@ -156,9 +147,6 @@ export class FormView extends React.Component<Props, FormState> {
       count++;
     }
 
-    let generatedPullRequestName = `Multi-Cherry-Picks: Merge ${generatedTopicBranchName} to ${targetBranchName}`;
-
-    newTargets[rowIndex].pullRequestName = generatedPullRequestName;
     newTargets[rowIndex].targetBranch = targetBranchName;
     newTargets[rowIndex].topicBranch = generatedTopicBranchName;
 
@@ -371,24 +359,6 @@ export class FormView extends React.Component<Props, FormState> {
               </td>
             </tr>
 
-            {tableItem.createPr && (
-              <tr className="cherry-pick-row">
-                <td className="cherry-pick-text">Pull request title:</td>
-                <td className="cherry-pick-row">
-                  <FormItem message={tableItem.errorMessage}>
-                    <TextField
-                      value={tableItem.pullRequestName}
-                      onChange={(e, newValue) =>
-                        this.handleInputPRTitleChange(newValue, tableItem.id)
-                      }
-                      placeholder="type here..."
-                      width={TextFieldWidth.auto}
-                    />
-                  </FormItem>
-                </td>
-              </tr>
-            )}
-
             <tr className="cherry-pick-row">
               <td className="cherry-pick-text">Pull request:</td>
               <td className="cherry-pick-row">
@@ -432,11 +402,35 @@ export class FormView extends React.Component<Props, FormState> {
       <div className="sample-panel flex-column flex-grow">
         <div className="page-content page-content-top">
           <HeaderDescription className="main-description">
-            Use the git cherry-pick operation to apply changes to another
-            branch. A new topic branch will be created with the applied changes
-            and, if the pull request option is selected, a pull request will be
-            opened to the target branch
+            Use the git cherry-pick operation to apply changes to another branch.
+            A new topic branch will be created with the applied changes and, if
+            the pull request option is selected, a pull request will be opened
+            to the target branch. New pull requests use the same title as the
+            source pull request.
           </HeaderDescription>
+          <table className="cherry-pick-table cherry-pick-global-options">
+            <tbody>
+              <tr className="cherry-pick-row">
+                <td className="cherry-pick-text">
+                  Auto-complete new pull requests:
+                </td>
+                <td className="cherry-pick-row">
+                  <Checkbox
+                    checked={this.props.autoCompleteNewPullRequests}
+                    onChange={(_e, checked) =>
+                      this.props.onAutoCompleteNewPullRequestsChange(!!checked)
+                    }
+                  />
+                </td>
+              </tr>
+              <tr className="cherry-pick-row">
+                <td colSpan={2} className="cherry-pick-hint">
+                  When enabled, merge is queued automatically after required
+                  policies succeed (same as Auto-complete in the PR UI).
+                </td>
+              </tr>
+            </tbody>
+          </table>
           <Observer>
             <Table<ICherryPickTarget>
               columns={this.asyncColumns}

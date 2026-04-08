@@ -1,4 +1,4 @@
-import "./common.scss";
+﻿import "./common.scss";
 import * as SDK from "azure-devops-extension-sdk";
 import * as React from "react";
 import { Button } from "azure-devops-ui/Button";
@@ -26,6 +26,8 @@ interface IDialogState {
   targets: ICherryPickTarget[];
   errors: boolean;
   buttonDisabled: boolean;
+  /** When true, newly created pull requests get auto-complete (API: update after create). */
+  autoCompleteNewPullRequests: boolean;
 }
 
 class DialogContent extends React.Component<{}, IDialogState> {
@@ -34,7 +36,8 @@ class DialogContent extends React.Component<{}, IDialogState> {
     this.state = {
       targets: this.initialTarget,
       errors: false,
-      buttonDisabled: true
+      buttonDisabled: true,
+      autoCompleteNewPullRequests: true
     };
   }
   private initialTarget: ICherryPickTarget[] = [
@@ -45,7 +48,6 @@ class DialogContent extends React.Component<{}, IDialogState> {
       createPr: true,
       error: false,
       errorMessage: "",
-      pullRequestName: "",
       selection: new DropdownSelection()
     }
   ];
@@ -81,6 +83,10 @@ class DialogContent extends React.Component<{}, IDialogState> {
       targets: newTargets,
       buttonDisabled: emptyValues
     });
+  };
+
+  setAutoCompleteNewPullRequests = (value: boolean) => {
+    this.setState({ autoCompleteNewPullRequests: value });
   };
 
   turnOnErrorMessage = (id: string, errorMessage: string) => {
@@ -128,7 +134,8 @@ class DialogContent extends React.Component<{}, IDialogState> {
 
   async processTargetAsync(
     target: ICherryPickTarget,
-    pullRequestContext: GitPullRequest
+    pullRequestContext: GitPullRequest,
+    enableAutoCompleteOnNewPrs: boolean
   ): Promise<IResult> {
     try {
       const result: IResult = {};
@@ -160,7 +167,7 @@ class DialogContent extends React.Component<{}, IDialogState> {
         pullRequestContext,
         target.topicBranch,
         target.targetBranch,
-        target.pullRequestName
+        enableAutoCompleteOnNewPrs
       );
 
       if (createdPrResult.error || !createdPrResult.result) {
@@ -181,7 +188,7 @@ class DialogContent extends React.Component<{}, IDialogState> {
   }
 
   onCreate = async () => {
-    const { pullRequest, targets } = this.state;
+    const { pullRequest, targets, autoCompleteNewPullRequests } = this.state;
 
     this.setState({
       loading: true
@@ -217,7 +224,11 @@ class DialogContent extends React.Component<{}, IDialogState> {
 
     const results: IResult[] = [];
     for (const target of targets) {
-      const result = await this.processTargetAsync(target, pullRequest);
+      const result = await this.processTargetAsync(
+        target,
+        pullRequest,
+        autoCompleteNewPullRequests
+      );
       results.push(result);
     }
 
@@ -235,7 +246,8 @@ class DialogContent extends React.Component<{}, IDialogState> {
       results,
       errors,
       buttonDisabled,
-      targets
+      targets,
+      autoCompleteNewPullRequests
     } = this.state;
 
     if (loading || !ready) {
@@ -274,6 +286,10 @@ class DialogContent extends React.Component<{}, IDialogState> {
               pullRequest={pullRequest!}
               turnOffErrorMessage={this.turnOffErrorMessage}
               turnOnErrorMessage={this.turnOnErrorMessage}
+              autoCompleteNewPullRequests={autoCompleteNewPullRequests}
+              onAutoCompleteNewPullRequestsChange={
+                this.setAutoCompleteNewPullRequests
+              }
             />
           </div>
           <ButtonGroup className="sample-panel-button-bar">
